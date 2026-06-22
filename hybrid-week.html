@@ -1,0 +1,893 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Hybrid Week</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@300;400;500;600&display=swap');
+
+  :root {
+    --bg: #0a0a0f;
+    --card: #11111a;
+    --border: #1e1e2a;
+    --accent: #b86bff;
+    --accent2: #e8ff47;
+    --text: #f0f0f0;
+    --muted: #7a7a8a;
+    --push: #ff6bff;
+    --pull: #6bbaff;
+    --lower: #ff9f6b;
+    --vest: #b86bff;
+    --db: #6bffda;
+    --superset: rgba(184,107,255,0.06);
+    --superset-border: rgba(184,107,255,0.2);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    min-height: 100vh;
+    padding: 0 0 60px 0;
+  }
+
+  header {
+    padding: 40px 20px 24px;
+    border-bottom: 1px solid var(--border);
+    position: relative;
+    overflow: hidden;
+  }
+
+  header::before {
+    content: 'HYBRID';
+    position: absolute;
+    right: -10px;
+    top: -10px;
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 90px;
+    color: rgba(255,255,255,0.02);
+    pointer-events: none;
+    line-height: 1;
+  }
+
+  .header-tag {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 3px;
+    color: var(--accent);
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+
+  h1 {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 48px;
+    letter-spacing: 2px;
+    line-height: 1;
+    margin-bottom: 8px;
+  }
+
+  .header-sub {
+    color: var(--muted);
+    font-size: 13px;
+    font-weight: 300;
+  }
+
+  .legend {
+    display: flex;
+    gap: 12px;
+    padding: 12px 20px;
+    border-bottom: 1px solid var(--border);
+    flex-wrap: wrap;
+  }
+
+  .legend-item {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    color: var(--muted);
+  }
+
+  .legend-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+  }
+
+  .stats-row {
+    display: flex;
+    gap: 16px;
+    padding: 16px 20px;
+    border-bottom: 1px solid var(--border);
+    overflow-x: auto;
+  }
+
+  .stat {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px 16px;
+    min-width: 100px;
+    flex-shrink: 0;
+  }
+
+  .stat-val {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 28px;
+    color: var(--accent);
+    line-height: 1;
+  }
+
+  .stat-label {
+    font-size: 11px;
+    color: var(--muted);
+    margin-top: 2px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+
+  .days-nav {
+    display: flex;
+    gap: 8px;
+    padding: 16px 20px;
+    overflow-x: auto;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .day-btn {
+    padding: 8px 16px;
+    border-radius: 20px;
+    border: 1px solid var(--border);
+    background: transparent;
+    color: var(--muted);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: all 0.2s;
+  }
+
+  .day-btn.active { color: var(--bg); border-color: transparent; font-weight: 600; }
+  .day-btn[data-type="push"].active { background: var(--push); }
+  .day-btn[data-type="pull"].active { background: var(--pull); }
+  .day-btn[data-type="lower"].active { background: var(--lower); }
+  .day-btn[data-type="rest"].active { background: var(--muted); }
+
+  .day-section {
+    display: none;
+    padding: 20px;
+    animation: fadeIn 0.3s ease;
+  }
+
+  .day-section.active { display: block; }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .day-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    margin-bottom: 20px;
+  }
+
+  .day-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 36px;
+    letter-spacing: 1px;
+    line-height: 1;
+  }
+
+  .day-badge {
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+  }
+
+  .badge-push { background: rgba(255,107,255,0.12); color: var(--push); }
+  .badge-pull { background: rgba(107,186,255,0.12); color: var(--pull); }
+  .badge-lower { background: rgba(255,159,107,0.12); color: var(--lower); }
+
+  .superset-block {
+    background: var(--superset);
+    border: 1px solid var(--superset-border);
+    border-radius: 14px;
+    padding: 12px;
+    margin-bottom: 14px;
+  }
+
+  .superset-label {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 10px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .superset-label::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--superset-border);
+  }
+
+  .superset-rest {
+    font-size: 11px;
+    color: var(--muted);
+    text-align: center;
+    padding: 6px 0 2px;
+    letter-spacing: 1px;
+  }
+
+  .connector {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 4px 0;
+    font-size: 11px;
+    color: var(--accent);
+    font-weight: 700;
+    letter-spacing: 2px;
+    gap: 8px;
+  }
+
+  .connector::before, .connector::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--superset-border);
+  }
+
+  .exercise-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px;
+    margin-bottom: 10px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .superset-block .exercise-card {
+    margin-bottom: 0;
+    border-color: transparent;
+    background: rgba(255,255,255,0.02);
+  }
+
+  .exercise-card::before {
+    content: '';
+    position: absolute;
+    left: 0; top: 0; bottom: 0;
+    width: 3px;
+    border-radius: 3px 0 0 3px;
+  }
+
+  .vest-card::before { background: var(--vest) !important; }
+  .db-card::before { background: var(--db) !important; }
+
+  .push .exercise-card::before { background: var(--push); }
+  .pull .exercise-card::before { background: var(--pull); }
+  .lower .exercise-card::before { background: var(--lower); }
+  .superset-block .exercise-card::before { background: var(--accent); }
+
+  .exercise-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 10px;
+  }
+
+  .exercise-name {
+    font-weight: 600;
+    font-size: 15px;
+    line-height: 1.3;
+    flex: 1;
+  }
+
+  .exercise-sets {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 20px;
+    color: var(--accent);
+    white-space: nowrap;
+    letter-spacing: 1px;
+  }
+
+  .exercise-detail {
+    display: flex;
+    gap: 8px;
+    margin-top: 8px;
+    flex-wrap: wrap;
+  }
+
+  .detail-chip {
+    font-size: 12px;
+    color: var(--muted);
+    background: rgba(255,255,255,0.04);
+    padding: 3px 10px;
+    border-radius: 20px;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .detail-chip span { color: var(--text); font-weight: 500; }
+
+  .tag-vest {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    background: rgba(184,107,255,0.15);
+    color: var(--vest);
+    padding: 3px 10px;
+    border-radius: 20px;
+  }
+
+  .tag-db {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    background: rgba(107,255,218,0.12);
+    color: var(--db);
+    padding: 3px 10px;
+    border-radius: 20px;
+  }
+
+  .exercise-note {
+    margin-top: 8px;
+    font-size: 12px;
+    color: var(--muted);
+    font-style: italic;
+    line-height: 1.4;
+  }
+
+  .section-label {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin: 20px 0 10px;
+  }
+
+  .tip-box {
+    background: rgba(184,107,255,0.04);
+    border: 1px solid rgba(184,107,255,0.15);
+    border-radius: 10px;
+    padding: 14px 16px;
+    margin-top: 20px;
+    font-size: 13px;
+    color: var(--muted);
+    line-height: 1.6;
+  }
+
+  .tip-box strong {
+    color: var(--accent);
+    display: block;
+    margin-bottom: 4px;
+    font-size: 11px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+  }
+
+  .rest-day {
+    background: var(--card);
+    border: 1px dashed var(--border);
+    border-radius: 12px;
+    padding: 40px 20px;
+    text-align: center;
+    margin-bottom: 20px;
+  }
+
+  .rest-icon { font-size: 48px; margin-bottom: 12px; }
+
+  .rest-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 32px;
+    letter-spacing: 2px;
+    margin-bottom: 8px;
+  }
+
+  .rest-text {
+    color: var(--muted);
+    font-size: 13px;
+    line-height: 1.6;
+    max-width: 280px;
+    margin: 0 auto;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-tag">Hybrid Week</div>
+  <h1>Vest + Dumbbells</h1>
+  <div class="header-sub">Weighted Vest · Adjustable Dumbbells · 4 Days · No Pull-up Bar</div>
+</header>
+
+<div class="legend">
+  <div class="legend-item">
+    <div class="legend-dot" style="background:#b86bff"></div>
+    Weighted Vest exercise
+  </div>
+  <div class="legend-item">
+    <div class="legend-dot" style="background:#6bffda"></div>
+    Dumbbell exercise
+  </div>
+</div>
+
+<div class="stats-row">
+  <div class="stat"><div class="stat-val">4</div><div class="stat-label">Days</div></div>
+  <div class="stat"><div class="stat-val">6-10kg</div><div class="stat-label">Vest</div></div>
+  <div class="stat"><div class="stat-val">26kg</div><div class="stat-label">Max DB</div></div>
+  <div class="stat"><div class="stat-val">45-50</div><div class="stat-label">Min/Session</div></div>
+</div>
+
+<div class="days-nav">
+  <button class="day-btn active" data-type="push" onclick="showDay('day1',this)">Day 1 · Push</button>
+  <button class="day-btn" data-type="lower" onclick="showDay('day2',this)">Day 2 · Lower A</button>
+  <button class="day-btn" data-type="pull" onclick="showDay('day3',this)">Day 3 · Pull</button>
+  <button class="day-btn" data-type="lower" onclick="showDay('day4',this)">Day 4 · Lower B</button>
+  <button class="day-btn" data-type="rest" onclick="showDay('rest',this)">Rest</button>
+</div>
+
+<!-- DAY 1 PUSH -->
+<div id="day1" class="day-section push active">
+  <div class="day-header">
+    <div class="day-title">Day 1<br>Push</div>
+    <div class="day-badge badge-push">Chest · Shoulders · Triceps</div>
+  </div>
+
+  <div class="section-label">Main Lift — Dumbbell</div>
+  <div class="exercise-card db-card">
+    <div class="exercise-top">
+      <div class="exercise-name">Dumbbell Floor Press</div>
+      <div class="exercise-sets">4×8-10</div>
+    </div>
+    <div class="exercise-detail">
+      <div class="detail-chip">Weight <span>22-26kg</span></div>
+      <div class="detail-chip">Rest <span>90 sec</span></div>
+      <div class="tag-db">Dumbbells</div>
+    </div>
+    <div class="exercise-note">3 sec negative. Heaviest compound first while fully fresh. No vest needed here.</div>
+  </div>
+
+  <div class="section-label">Superset 1 — Vest Push Up + DB Row</div>
+  <div class="superset-block">
+    <div class="superset-label">Superset A · Vest meets Dumbbells</div>
+    <div class="exercise-card">
+      <div class="exercise-top">
+        <div class="exercise-name">Wide Push Ups</div>
+        <div class="exercise-sets">4×12</div>
+      </div>
+      <div class="exercise-detail">
+        <div class="detail-chip">Weight <span>6-10kg vest</span></div>
+        <div class="tag-vest">Vest</div>
+      </div>
+      <div class="exercise-note">Vest adds load to the natural push up arc. Chest stretch at bottom. 2 sec pause.</div>
+    </div>
+    <div class="connector">then immediately</div>
+    <div class="exercise-card">
+      <div class="exercise-top">
+        <div class="exercise-name">Dumbbell Row</div>
+        <div class="exercise-sets">4×10 each</div>
+      </div>
+      <div class="exercise-detail">
+        <div class="detail-chip">Weight <span>22-26kg</span></div>
+        <div class="tag-db">Dumbbells</div>
+      </div>
+      <div class="exercise-note">Remove vest first. Elbow drives back. Pause and squeeze at top. Classic antagonist pair.</div>
+    </div>
+    <div class="superset-rest">Rest 75 sec after each pair</div>
+  </div>
+
+  <div class="section-label">Superset 2 — Vest Pike + DB Curl</div>
+  <div class="superset-block">
+    <div class="superset-label">Superset B</div>
+    <div class="exercise-card">
+      <div class="exercise-top">
+        <div class="exercise-name">Pike Push Ups</div>
+        <div class="exercise-sets">3×12</div>
+      </div>
+      <div class="exercise-detail">
+        <div class="detail-chip">Weight <span>6-10kg vest</span></div>
+        <div class="tag-vest">Vest</div>
+      </div>
+      <div class="exercise-note">Vest shifts more load onto shoulders. Hips high. Head through at bottom.</div>
+    </div>
+    <div class="connector">then immediately</div>
+    <div class="exercise-card">
+      <div class="exercise-top">
+        <div class="exercise-name">Dumbbell Curl</div>
+        <div class="exercise-sets">3×12</div>
+      </div>
+      <div class="exercise-detail">
+        <div class="detail-chip">Weight <span>14-18kg</span></div>
+        <div class="tag-db">Dumbbells</div>
+      </div>
+      <div class="exercise-note">Keep vest on or off — doesn't affect curls. Supinate at top. No swinging.</div>
+    </div>
+    <div class="superset-rest">Rest 60 sec after each pair</div>
+  </div>
+
+  <div class="section-label">Superset 3 — Vest Diamond + DB Lateral</div>
+  <div class="superset-block">
+    <div class="superset-label">Superset C</div>
+    <div class="exercise-card">
+      <div class="exercise-top">
+        <div class="exercise-name">Diamond Push Ups</div>
+        <div class="exercise-sets">3×12</div>
+      </div>
+      <div class="exercise-detail">
+        <div class="detail-chip">Weight <span>6-10kg vest</span></div>
+        <div class="tag-vest">Vest</div>
+      </div>
+      <div class="exercise-note">Vest on diamond push ups is brutal on triceps. Hands close under chest.</div>
+    </div>
+    <div class="connector">then immediately</div>
+    <div class="exercise-card">
+      <div class="exercise-top">
+        <div class="exercise-name">Lateral Raise</div>
+        <div class="exercise-sets">3×15</div>
+      </div>
+      <div class="exercise-detail">
+        <div class="detail-chip">Weight <span>8-12kg</span></div>
+        <div class="tag-db">Dumbbells</div>
+      </div>
+      <div class="exercise-note">Stand up, grab dumbbells. Lead with elbows. Control the negative.</div>
+    </div>
+    <div class="superset-rest">Rest 60 sec after each pair</div>
+  </div>
+
+  <div class="tip-box">
+    <strong>Vest Transition Tip</strong>
+    For supersets where you go Vest → Dumbbells, leave the vest on the floor next to your dumbbells. The transition is fast — drop vest, grab DBs, go. That 10 seconds still counts as a superset.
+  </div>
+</div>
+
+<!-- DAY 2 LOWER A -->
+<div id="day2" class="day-section lower">
+  <div class="day-header">
+    <div class="day-title">Day 2<br>Lower A</div>
+    <div class="day-badge badge-lower">Quads · Glutes · Calves</div>
+  </div>
+
+  <div class="section-label">Main Lift — Dumbbell</div>
+  <div class="exercise-card db-card">
+    <div class="exercise-top">
+      <div class="exercise-name">Goblet Squat</div>
+      <div class="exercise-sets">4×12</div>
+    </div>
+    <div class="exercise-detail">
+      <div class="detail-chip">Weight <span>22-26kg</span></div>
+      <div class="detail-chip">Rest <span>90 sec</span></div>
+      <div class="tag-db">Dumbbells</div>
+    </div>
+    <div class="exercise-note">Heaviest compound first. Pause 1 sec at bottom. No vest — DB load is enough.</div>
+  </div>
+
+  <div class="exercise-card db-card">
+    <div class="exercise-top">
+      <div class="exercise-name">Romanian Deadlift</div>
+      <div class="exercise-sets">4×10</div>
+    </div>
+    <div class="exercise-detail">
+      <div class="detail-chip">Weight <span>22-26kg each</span></div>
+      <div class="detail-chip">Rest <span>90 sec</span></div>
+      <div class="tag-db">Dumbbells</div>
+    </div>
+    <div class="exercise-note">Hinge at hips. Feel the hamstring stretch. Neutral spine throughout.</div>
+  </div>
+
+  <div class="section-label">Superset 1 — Vest Lunge + DB Glute Bridge</div>
+  <div class="superset-block">
+    <div class="superset-label">Superset A</div>
+    <div class="exercise-card">
+      <div class="exercise-top">
+        <div class="exercise-name">Reverse Lunges</div>
+        <div class="exercise-sets">3×12 each</div>
+      </div>
+      <div class="exercise-detail">
+        <div class="detail-chip">Weight <span>6-10kg vest</span></div>
+        <div class="tag-vest">Vest</div>
+      </div>
+      <div class="exercise-note">Vest adds load without needing to hold dumbbells — arms stay free, better balance.</div>
+    </div>
+    <div class="connector">then immediately</div>
+    <div class="exercise-card">
+      <div class="exercise-top">
+        <div class="exercise-name">Glute Bridge</div>
+        <div class="exercise-sets">3×15</div>
+      </div>
+      <div class="exercise-detail">
+        <div class="detail-chip">Weight <span>22-26kg on hips</span></div>
+        <div class="tag-db">Dumbbells</div>
+      </div>
+      <div class="exercise-note">Drop to floor, place DB on hips. Squeeze hard at top for 1 sec.</div>
+    </div>
+    <div class="superset-rest">Rest 75 sec after each pair</div>
+  </div>
+
+  <div class="section-label">Superset 2 — Vest Step Up + DB Calf Raise</div>
+  <div class="superset-block">
+    <div class="superset-label">Superset B</div>
+    <div class="exercise-card">
+      <div class="exercise-top">
+        <div class="exercise-name">Step Ups</div>
+        <div class="exercise-sets">3×12 each</div>
+      </div>
+      <div class="exercise-detail">
+        <div class="detail-chip">Weight <span>6-10kg vest</span></div>
+        <div class="tag-vest">Vest</div>
+      </div>
+      <div class="exercise-note">Vest is perfect here — hands free, natural movement. Drive through heel.</div>
+    </div>
+    <div class="connector">then immediately</div>
+    <div class="exercise-card">
+      <div class="exercise-top">
+        <div class="exercise-name">Calf Raises</div>
+        <div class="exercise-sets">3×20</div>
+      </div>
+      <div class="exercise-detail">
+        <div class="detail-chip">Weight <span>26kg each + vest</span></div>
+        <div class="tag-db">Dumbbells + Vest</div>
+      </div>
+      <div class="exercise-note">Keep vest on AND hold dumbbells. Maximum calf load. Full range of motion.</div>
+    </div>
+    <div class="superset-rest">Rest 60 sec after each pair</div>
+  </div>
+
+  <div class="tip-box">
+    <strong>Vest on Lunges</strong>
+    The vest is actually better than dumbbells for lunges — load stays centered, hands free improves balance, and the movement feels more natural. This is where the vest really shines on lower days.
+  </div>
+</div>
+
+<!-- DAY 3 PULL -->
+<div id="day3" class="day-section pull">
+  <div class="day-header">
+    <div class="day-title">Day 3<br>Pull</div>
+    <div class="day-badge badge-pull">Back · Biceps · Rear Delts</div>
+  </div>
+
+  <div class="section-label">Main Lift — Dumbbell</div>
+  <div class="exercise-card db-card">
+    <div class="exercise-top">
+      <div class="exercise-name">Dumbbell Row — Heavy</div>
+      <div class="exercise-sets">5×10 each</div>
+    </div>
+    <div class="exercise-detail">
+      <div class="detail-chip">Weight <span>22-26kg</span></div>
+      <div class="detail-chip">Rest <span>90 sec</span></div>
+      <div class="tag-db">Dumbbells</div>
+    </div>
+    <div class="exercise-note">Extra set replacing pull ups. This is your main back builder this week — treat it seriously.</div>
+  </div>
+
+  <div class="section-label">Superset 1 — DB Row + Vest Push Up</div>
+  <div class="superset-block">
+    <div class="superset-label">Superset A</div>
+    <div class="exercise-card">
+      <div class="exercise-top">
+        <div class="exercise-name">Renegade Row</div>
+        <div class="exercise-sets">4×10 each</div>
+      </div>
+      <div class="exercise-detail">
+        <div class="detail-chip">Weight <span>14-18kg + vest</span></div>
+        <div class="tag-vest">Vest + Dumbbells</div>
+      </div>
+      <div class="exercise-note">Vest on during renegade rows makes the plank position significantly harder. Core works overtime.</div>
+    </div>
+    <div class="connector">then immediately</div>
+    <div class="exercise-card">
+      <div class="exercise-top">
+        <div class="exercise-name">Wide Push Ups</div>
+        <div class="exercise-sets">4×12</div>
+      </div>
+      <div class="exercise-detail">
+        <div class="detail-chip">Weight <span>6-10kg vest</span></div>
+        <div class="tag-vest">Vest</div>
+      </div>
+      <div class="exercise-note">Stay in vest. Drop DBs, go straight into push ups. Pull then push — antagonist pair.</div>
+    </div>
+    <div class="superset-rest">Rest 75 sec after each pair</div>
+  </div>
+
+  <div class="section-label">Superset 2 — DB Hammer Curl + DB Tricep Extension</div>
+  <div class="superset-block">
+    <div class="superset-label">Superset B</div>
+    <div class="exercise-card">
+      <div class="exercise-top">
+        <div class="exercise-name">Hammer Curl</div>
+        <div class="exercise-sets">3×12</div>
+      </div>
+      <div class="exercise-detail">
+        <div class="detail-chip">Weight <span>16-20kg</span></div>
+        <div class="tag-db">Dumbbells</div>
+      </div>
+      <div class="exercise-note">Neutral grip. Hits brachialis. No swinging.</div>
+    </div>
+    <div class="connector">then immediately</div>
+    <div class="exercise-card">
+      <div class="exercise-top">
+        <div class="exercise-name">Tricep Overhead Extension</div>
+        <div class="exercise-sets">3×12</div>
+      </div>
+      <div class="exercise-detail">
+        <div class="detail-chip">Weight <span>14-18kg</span></div>
+        <div class="tag-db">Dumbbells</div>
+      </div>
+      <div class="exercise-note">Classic bicep/tricep antagonist. Full stretch at bottom. Arms will be done.</div>
+    </div>
+    <div class="superset-rest">Rest 60 sec after each pair</div>
+  </div>
+
+  <div class="section-label">Superset 3 — DB Rear Delt + Vest Diamond</div>
+  <div class="superset-block">
+    <div class="superset-label">Superset C</div>
+    <div class="exercise-card">
+      <div class="exercise-top">
+        <div class="exercise-name">Rear Delt Fly</div>
+        <div class="exercise-sets">3×15</div>
+      </div>
+      <div class="exercise-detail">
+        <div class="detail-chip">Weight <span>8-12kg</span></div>
+        <div class="tag-db">Dumbbells</div>
+      </div>
+      <div class="exercise-note">Hinged forward. Elbows to ceiling. Squeeze at top.</div>
+    </div>
+    <div class="connector">then immediately</div>
+    <div class="exercise-card">
+      <div class="exercise-top">
+        <div class="exercise-name">Diamond Push Ups</div>
+        <div class="exercise-sets">3×10</div>
+      </div>
+      <div class="exercise-detail">
+        <div class="detail-chip">Weight <span>6-10kg vest</span></div>
+        <div class="tag-vest">Vest</div>
+      </div>
+      <div class="exercise-note">Put vest on, drop to floor. Triceps are already fatigued so reps will be lower — that's fine.</div>
+    </div>
+    <div class="superset-rest">Rest 60 sec after each pair</div>
+  </div>
+
+  <div class="tip-box">
+    <strong>No Pull Up Bar This Week</strong>
+    5 sets of heavy DB rows replaces pull ups as your main back builder. Renegade rows with vest on is the closest thing to pull up difficulty you'll get without a bar. When you get the bar back — add it immediately.
+  </div>
+</div>
+
+<!-- DAY 4 LOWER B -->
+<div id="day4" class="day-section lower">
+  <div class="day-header">
+    <div class="day-title">Day 4<br>Lower B</div>
+    <div class="day-badge badge-lower">Hamstrings · Glutes · Balance</div>
+  </div>
+
+  <div class="section-label">Main Lift — Dumbbell</div>
+  <div class="exercise-card db-card">
+    <div class="exercise-top">
+      <div class="exercise-name">Dumbbell Deadlift</div>
+      <div class="exercise-sets">4×10</div>
+    </div>
+    <div class="exercise-detail">
+      <div class="detail-chip">Weight <span>22-26kg each</span></div>
+      <div class="detail-chip">Rest <span>90 sec</span></div>
+      <div class="tag-db">Dumbbells</div>
+    </div>
+    <div class="exercise-note">DBs beside legs. Neutral spine. Drive floor away on the way up. No vest on deadlifts.</div>
+  </div>
+
+  <div class="section-label">Superset 1 — Vest Split Squat + DB Hip Thrust</div>
+  <div class="superset-block">
+    <div class="superset-label">Superset A — Hardest Superset of the Week</div>
+    <div class="exercise-card">
+      <div class="exercise-top">
+        <div class="exercise-name">Bulgarian Split Squat</div>
+        <div class="exercise-sets">4×10 each</div>
+      </div>
+      <div class="exercise-detail">
+        <div class="detail-chip">Weight <span>6-10kg vest</span></div>
+        <div class="tag-vest">Vest</div>
+      </div>
+      <div class="exercise-note">Vest only — no dumbbells needed. Hands free improves balance. Rear foot elevated. 3 sec down.</div>
+    </div>
+    <div class="connector">then immediately</div>
+    <div class="exercise-card">
+      <div class="exercise-top">
+        <div class="exercise-name">Hip Thrust</div>
+        <div class="exercise-sets">4×15</div>
+      </div>
+      <div class="exercise-detail">
+        <div class="detail-chip">Weight <span>22-26kg on hips</span></div>
+        <div class="tag-db">Dumbbells</div>
+      </div>
+      <div class="exercise-note">Drop to floor, remove vest if needed, place DB on hips. Squeeze hard. 2 sec hold at top.</div>
+    </div>
+    <div class="superset-rest">Rest 90 sec after each pair</div>
+  </div>
+
+  <div class="section-label">Superset 2 — Vest Lateral Lunge + DB Romanian</div>
+  <div class="superset-block">
+    <div class="superset-label">Superset B</div>
+    <div class="exercise-card">
+      <div class="exercise-top">
+        <div class="exercise-name">Lateral Lunge</div>
+        <div class="exercise-sets">3×12 each</div>
+      </div>
+      <div class="exercise-detail">
+        <div class="detail-chip">Weight <span>6-10kg vest</span></div>
+        <div class="tag-vest">Vest</div>
+      </div>
+      <div class="exercise-note">Vest keeps hands free for better balance on the lateral movement. Sit back into it.</div>
+    </div>
+    <div class="connector">then immediately</div>
+    <div class="exercise-card">
+      <div class="exercise-top">
+        <div class="exercise-name">Single Leg Romanian Deadlift</div>
+        <div class="exercise-sets">3×10 each</div>
+      </div>
+      <div class="exercise-detail">
+        <div class="detail-chip">Weight <span>14-18kg</span></div>
+        <div class="tag-db">Dumbbells</div>
+      </div>
+      <div class="exercise-note">One dumbbell, opposite hand to standing leg. Hip hinge, back leg extends. Serious balance and hamstring work.</div>
+    </div>
+    <div class="superset-rest">Rest 75 sec after each pair</div>
+  </div>
+
+  <div class="tip-box">
+    <strong>Best Vest Use Case</strong>
+    Bulgarian Split Squats with vest and free hands is actually superior to holding dumbbells — better posture, better depth, more natural movement. This is the vest at its best on lower body day.
+  </div>
+</div>
+
+<!-- REST -->
+<div id="rest" class="day-section">
+  <div class="rest-day">
+    <div class="rest-icon">⚡</div>
+    <div class="rest-title">Rest Day</div>
+    <div class="rest-text">Hybrid week is your highest total load week. Rest seriously. Eat your 2000 cal. Sleep is when the adaptation happens.</div>
+  </div>
+
+  <div class="tip-box">
+    <strong>Your 3 Week Rotation</strong>
+    Week 1: Dumbbell week (main plan) → Week 2: Calisthenics week → Week 3: Hybrid vest + dumbbell week → repeat. Each week hits muscles differently. Joints stay fresh. Progress continues past the 26kg ceiling.
+  </div>
+
+  <div class="tip-box" style="margin-top:10px;">
+    <strong>Vest Progression</strong>
+    Start at 6kg for all vest movements. When push ups and lunges feel comfortable — add plates toward 10kg. Don't rush it. 10kg on Bulgarian Split Squats at 84kg bodyweight is serious total load.
+  </div>
+
+  <div class="tip-box" style="margin-top:10px;">
+    <strong>Vest Transition Rule</strong>
+    In supersets where you swap between vest and dumbbells — move fast. Drop one, grab the other, go. The 10-15 sec transition still preserves the superset effect. Pre-position everything before starting each superset.
+  </div>
+</div>
+
+<script>
+  function showDay(id, btn) {
+    document.querySelectorAll('.day-section').forEach(s => s.classList.remove('active'));
+    document.querySelectorAll('.day-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+    btn.classList.add('active');
+  }
+</script>
+</body>
+</html>
